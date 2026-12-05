@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="connect-src https://askzfvsshrrhsvjmuyol.supabase.co; form-action 'none'; base-uri 'none'">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="description" content="補助金領取意向登記與線上申請。">
@@ -38,6 +38,7 @@
     </section>
   </main>
   <footer class="footer">補助諮詢服務｜個人資料依法嚴格保密<br>© 2026 補助 版權所有</footer>
+  <script src="./config.js"></script>
   <script>
     const cities=['台北市','新北市','桃園市','台中市','台南市','高雄市','基隆市','新竹市','新竹縣','苗栗縣','彰化縣','南投縣','雲林縣','嘉義市','嘉義縣','屏東縣','宜蘭縣','花蓮縣','台東縣','澎湖縣','金門縣','連江縣'];
     cities.forEach(x=>residence.add(new Option(x,x)));
@@ -49,9 +50,12 @@
 
     const error4 = document.getElementById('error4');
     const submitBtn = document.getElementById('submitBtn');
+    let submitting = false;
+    let pendingRequest;
+
     function updateWarningAccount() {
       const blocked = value('warning_account') === 'yes';
-      submitBtn.disabled = blocked;
+      submitBtn.disabled = blocked || submitting;
       error4.textContent = blocked
         ? '銀行帳戶為警示戶，無法送出申請。'
         : '請填寫身分證字號，並選擇銀行是否為警示戶。';
@@ -65,7 +69,10 @@
     function validate(n) {
       let ok = false;
       if (n === 1) ok = !!value('apply_type') && !!value('apply_amount');
-      if (n === 2) ok = !!value('name') && Number(value('age')) >= 18 && Number(value('age')) <= 100 && !!value('residence');
+      if (n === 2) {
+        const age = Number(value('age'));
+        ok = !!value('name') && Number.isInteger(age) && age >= 18 && age <= 100 && !!value('residence');
+      }
       if (n === 3) ok = !!value('line_id') && !!value('phone');
       if (n === 4) {
         updateWarningAccount();
@@ -75,12 +82,67 @@
       return ok;
     }
     document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>{if(validate(current))showStep(current+1)}));document.querySelectorAll('[data-prev]').forEach(b=>b.addEventListener('click',()=>showStep(current-1)));
-    form.addEventListener('submit', e => {
+    form.addEventListener('submit', async e => {
       e.preventDefault();
-      if (current !== 4 || !validate(4)) return;
+      if (current !== 4 || submitting) return;
+      for (const step of [1, 2, 3, 4]) {
+        if (!validate(step)) {
+          if (step !== current) showStep(step);
+          return;
+        }
+      }
+
+      const config = window.SUBSIDY_CONFIG;
+      if (!config?.url || !config?.key) {
+        error4.textContent = '申請服務尚未開放，請稍後再試。';
+        error4.classList.add('show');
+        return;
+      }
+
+      const payload = Object.fromEntries(new FormData(form));
+      payload.age = Number(payload.age);
+      const headers = { 'Content-Type': 'application/json', apikey: config.key };
+      if (config.key.startsWith('eyJ')) headers.Authorization = 'Bearer ' + config.key;
+      const buttonLabel = submitBtn.textContent;
+      submitting = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = '送出中…';
+      form.inert = true;
+
+      let applicationId;
+      try {
+        const snapshot = JSON.stringify(payload);
+        if (pendingRequest?.snapshot !== snapshot) {
+          pendingRequest = { snapshot, id: crypto.randomUUID() };
+        }
+        payload.request_id = pendingRequest.id;
+        const response = await fetch(config.url + '/rest/v1/rpc/submit_subsidy_application', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ payload }),
+          credentials: 'omit',
+          redirect: 'error',
+          signal: AbortSignal.timeout?.(15000)
+        });
+        if (!response.ok) throw new Error('Submission rejected');
+        applicationId = await response.json();
+        if (typeof applicationId !== 'string' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(applicationId)) {
+          throw new Error('Missing application code');
+        }
+      } catch {
+        error4.textContent = '目前無法確認申請是否送出，請稍後再試。';
+        error4.classList.add('show');
+        return;
+      } finally {
+        submitting = false;
+        form.inert = false;
+        submitBtn.disabled = value('warning_account') === 'yes';
+        submitBtn.textContent = buttonLabel;
+      }
+
       form.classList.add('hidden');
       document.getElementById('progress').classList.add('hidden');
-      document.getElementById('applicationCode').textContent = '本地預覽 · 未送出資料';
+      document.getElementById('applicationCode').textContent = 'F-' + applicationId.slice(0, 8).toUpperCase();
       document.getElementById('success').classList.remove('hidden');
     });
   </script>
