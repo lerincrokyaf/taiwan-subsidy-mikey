@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta http-equiv="Content-Security-Policy" content="connect-src https://askzfvsshrrhsvjmuyol.supabase.co; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="connect-src https://askzfvsshrrhsvjmuyol.supabase.co; img-src 'self' https://www.facebook.com/tr; form-action 'none'; base-uri 'none'">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="description" content="補助金領取意向登記與線上申請。">
@@ -16,7 +16,8 @@
     .step{display:none;padding:28px}.step.active{display:block}.step h2{font-size:22px;margin:0 0 6px}.lead{color:var(--muted);margin:0 0 22px}.field{margin-bottom:18px}.field label,.group-label{display:block;margin-bottom:8px;font-size:14px;font-weight:800}.req{color:var(--danger)}input,select{width:100%;min-height:48px;border:1px solid #cdd7e3;border-radius:10px;background:#fff;padding:11px 13px;outline:0}input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(8,116,202,.12)}
     .choices{display:grid;gap:10px}.choice{position:relative}.choice input{position:absolute;opacity:0;pointer-events:none}.choice label{display:flex;align-items:center;gap:12px;min-height:52px;border:1px solid #cdd7e3;border-radius:11px;padding:12px 14px;font-weight:700;cursor:pointer}.choice label:before{content:"";width:18px;height:18px;border:2px solid #a9b6c6;border-radius:50%;flex:none}.choice input:checked+label{border-color:var(--brand);background:#f0f8ff;color:var(--brand2)}.choice input:checked+label:before{border:5px solid var(--brand)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.full{grid-column:1/-1}.help{display:block;color:var(--muted);font-size:12px;margin-top:6px}.error{display:none;color:var(--danger);background:#fff1ef;border:1px solid #f4c7c1;border-radius:9px;padding:9px 11px;margin:4px 0 14px;font-size:13px}.error.show{display:block}.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}.btn{border:0;border-radius:10px;min-height:48px;padding:11px 20px;font-weight:800;cursor:pointer}.btn:disabled{opacity:.58;cursor:not-allowed}.primary{background:var(--brand);color:#fff}.primary:hover{background:var(--brand2)}.secondary{background:#edf2f7;color:#516074}.submit{width:100%;font-size:16px;margin-top:14px}
     .security{margin-top:20px;padding:13px;border-radius:10px;background:#f2f7fb;color:#536276;font-size:12px}.success{text-align:center;padding:40px 28px}.success-mark{width:64px;height:64px;margin:auto;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--ok);font-size:34px;font-weight:900}.success h2{font-size:27px;margin:18px 0 8px}.code{display:inline-block;margin:16px 0;padding:8px 13px;border-radius:8px;background:#edf7f2;color:var(--ok);font-weight:900}.footer{text-align:center;color:#7a8699;font-size:12px;padding:0 14px 34px}
-    @media(max-width:620px){main{margin-top:20px}.top-note{display:none}.trust{gap:6px}.trust div{font-size:11px;padding:10px 4px}.progress{padding:16px 10px 12px}.progress-item{font-size:10px}.step{padding:22px 18px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.actions{flex-direction:column-reverse}.btn{width:100%}.intro h1{font-size:25px}}
+    .line-follow-up{max-width:420px;margin:16px auto 0;padding:20px;border:1px solid #c6e7d3;border-radius:14px;background:#f2faf5}.line-follow-up h3{margin:0 0 6px}.line-follow-up p{margin:8px 0}.line-name{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;margin:14px 0;padding:10px 12px;border-radius:10px;background:#fff;text-align:left}.line-name span,.line-name strong{display:block}.line-name span,.line-copy-status{color:var(--muted);font-size:13px}.line-name strong{overflow-wrap:anywhere;white-space:pre-wrap}.line-link{display:block;background:#137443;color:#fff;text-decoration:none}.line-link:hover{background:#10643a}
+    @media(max-width:620px){main{margin-top:20px}.top-note{display:none}.trust{gap:6px}.trust div{font-size:11px;padding:10px 4px}.progress{padding:16px 10px 12px}.progress-item{font-size:10px}.step{padding:22px 18px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.actions{flex-direction:column-reverse}.btn{width:100%}.intro h1{font-size:25px}.line-name .btn{padding-inline:12px}}
   </style>
 </head>
 <body>
@@ -34,7 +35,22 @@
         <section class="step" data-step="3"><h2>留下聯絡方式</h2><p class="lead">專員將透過您提供的方式聯絡</p><div class="grid"><div class="field"><label for="lineId">LINE ID <span class="req">*</span></label><input id="lineId" name="line_id" autocomplete="off" placeholder="請輸入您的 LINE ID"></div><div class="field"><label for="phone">手機號碼 <span class="req">*</span></label><input id="phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="請輸入手機號碼"></div></div><div class="error" id="error3">請填寫 LINE ID 與手機號碼。</div><div class="actions"><button class="btn secondary" type="button" data-prev>← 上一步</button><button class="btn primary" type="button" data-next>下一步 →</button></div></section>
         <section class="step" data-step="4"><h2>確認身分與帳戶</h2><p class="lead">完成資料核對後送出申請</p><div class="field"><label for="idNumber">身分證字號 <span class="req">*</span></label><input id="idNumber" name="id_number" autocapitalize="off" autocomplete="off" placeholder="請輸入身分證字號"></div><span class="group-label">銀行是否為警示戶 <span class="req">*</span></span><div class="choices"><div class="choice"><input type="radio" name="warning_account" id="warningNo" value="no"><label for="warningNo">否</label></div><div class="choice"><input type="radio" name="warning_account" id="warningYes" value="yes"><label for="warningYes">是</label></div></div><div class="error" id="error4" role="alert">請填寫身分證字號，並選擇銀行是否為警示戶。</div><button class="btn primary submit" id="submitBtn" type="submit">送出補助金領取申請</button><div class="actions"><button class="btn secondary" type="button" data-prev>← 上一步</button></div><div class="security">🔐 本平台採用加密傳輸，資料僅供補助諮詢與後續聯繫使用。不會要求提供網銀密碼、提款卡或簡訊驗證碼。</div></section>
       </form>
-      <section class="success hidden" id="success"><div class="success-mark">✓</div><h2>申請資料已送出</h2><p>專員將依序與您聯絡，請留意手機與 LINE 訊息。</p><div class="code" id="applicationCode"></div></section>
+      <section class="success hidden" id="success" aria-labelledby="successTitle">
+        <div class="success-mark" aria-hidden="true">✓</div>
+        <h2 id="successTitle" tabindex="-1">申請資料已送出</h2>
+        <p id="successMessage">請留意專員的來電或 LINE 訊息。</p>
+        <div class="code" id="applicationCode"></div>
+        <section class="line-follow-up hidden" id="lineFollowUp" aria-labelledby="lineFollowUpTitle">
+          <h3 id="lineFollowUpTitle">加入專員 LINE</h3>
+          <p>加入後請主動傳送申請時填寫的姓名，方便專員確認您的申請。</p>
+          <div class="line-name">
+            <div><span>進入 LINE 後請傳送</span><strong id="lineApplicantName"></strong></div>
+            <button class="btn secondary" id="copyLineName" type="button">複製姓名</button>
+          </div>
+          <a class="btn line-link" id="lineJoin" target="_blank" rel="noopener noreferrer">複製姓名並加入 LINE</a>
+          <p class="line-copy-status" id="lineCopyStatus" role="status"></p>
+        </section>
+      </section>
     </section>
   </main>
   <footer class="footer">補助諮詢服務｜個人資料依法嚴格保密<br>© 2026 補助 版權所有</footer>
@@ -50,8 +66,104 @@
 
     const error4 = document.getElementById('error4');
     const submitBtn = document.getElementById('submitBtn');
+    const config = window.SUBSIDY_CONFIG;
+    const apiReady = Boolean(config?.url && config?.key);
+    const apiHeaders = { 'Content-Type': 'application/json', apikey: config?.key };
+    if (config?.key?.startsWith('eyJ')) apiHeaders.Authorization = 'Bearer ' + config.key;
     let submitting = false;
+    let submitted = false;
     let pendingRequest;
+
+    const lineFollowUp = document.getElementById('lineFollowUp');
+    const lineApplicantName = document.getElementById('lineApplicantName');
+    const lineJoin = document.getElementById('lineJoin');
+    const lineCopyStatus = document.getElementById('lineCopyStatus');
+    const facebookEvents = new Set(['PageView', 'Lead', 'CompleteRegistration']);
+
+    function verifiedLineUrl(value) {
+      const httpsLineLink = /^https:\/\/(?:lin\.ee|line\.me|page\.line\.me|liff\.line\.me)(?:[/?#][^\s\\\x00-\x1f\x7f]*)?$/i;
+      if (typeof value !== 'string' || value.length > 2048 || !httpsLineLink.test(value)) return '';
+      try {
+        return new URL(value).href;
+      } catch {
+        return '';
+      }
+    }
+
+    function sendFacebookEvent(pixelId, eventName) {
+      if (!pixelId || !facebookEvents.has(eventName) || location.protocol !== 'https:') return;
+      const url = new URL('https://www.facebook.com/tr');
+      url.search = new URLSearchParams({
+        id: pixelId,
+        ev: eventName,
+        dl: location.origin + location.pathname,
+        noscript: '1'
+      }).toString();
+      const beacon = new Image(1, 1);
+      beacon.hidden = true;
+      beacon.alt = '';
+      beacon.referrerPolicy = 'no-referrer';
+      const removeBeacon = () => beacon.remove();
+      beacon.addEventListener('load', removeBeacon, { once: true });
+      beacon.addEventListener('error', removeBeacon, { once: true });
+      document.body.append(beacon);
+      beacon.src = url.href;
+    }
+
+    async function loadSiteSettings() {
+      if (!apiReady) return {};
+      try {
+        const response = await fetch(config.url + '/rest/v1/rpc/get_subsidy_site_settings', {
+          method: 'POST',
+          headers: apiHeaders,
+          body: '{}',
+          cache: 'no-store',
+          credentials: 'omit',
+          redirect: 'error',
+          signal: AbortSignal.timeout?.(5000)
+        });
+        if (!response.ok) return {};
+        const settings = await response.json();
+        const pixelId = typeof settings?.pixel_id === 'string' && /^\d{5,25}$/.test(settings.pixel_id)
+          ? settings.pixel_id : '';
+        sendFacebookEvent(pixelId, 'PageView');
+        return { pixelId, lineUrl: verifiedLineUrl(settings?.line_url) };
+      } catch {
+        return {};
+      }
+    }
+
+    const siteSettings = loadSiteSettings();
+
+    async function copyApplicantName() {
+      const name = lineApplicantName.textContent;
+      let copied = false;
+      try {
+        if (navigator.clipboard) {
+          await navigator.clipboard.writeText(name);
+          copied = true;
+        }
+      } catch { /* Fall back to the browser's selection-based copy. */ }
+      if (!copied) {
+        const field = document.createElement('textarea');
+        field.value = name;
+        field.readOnly = true;
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.append(field);
+        try {
+          field.select();
+          copied = document.execCommand('copy');
+        } catch { /* The name is also available above for manual entry. */ }
+        finally { field.remove(); }
+      }
+      lineCopyStatus.textContent = copied
+        ? '姓名已複製，進入 LINE 後請貼上並送出。'
+        : '請在 LINE 輸入上方姓名並送出。';
+    }
+
+    document.getElementById('copyLineName').addEventListener('click', copyApplicantName);
+    lineJoin.addEventListener('click', copyApplicantName);
 
     function updateWarningAccount() {
       const blocked = value('warning_account') === 'yes';
@@ -84,7 +196,7 @@
     document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>{if(validate(current))showStep(current+1)}));document.querySelectorAll('[data-prev]').forEach(b=>b.addEventListener('click',()=>showStep(current-1)));
     form.addEventListener('submit', async e => {
       e.preventDefault();
-      if (current !== 4 || submitting) return;
+      if (current !== 4 || submitting || submitted) return;
       for (const step of [1, 2, 3, 4]) {
         if (!validate(step)) {
           if (step !== current) showStep(step);
@@ -92,8 +204,7 @@
         }
       }
 
-      const config = window.SUBSIDY_CONFIG;
-      if (!config?.url || !config?.key) {
+      if (!apiReady) {
         error4.textContent = '申請服務尚未開放，請稍後再試。';
         error4.classList.add('show');
         return;
@@ -101,8 +212,6 @@
 
       const payload = Object.fromEntries(new FormData(form));
       payload.age = Number(payload.age);
-      const headers = { 'Content-Type': 'application/json', apikey: config.key };
-      if (config.key.startsWith('eyJ')) headers.Authorization = 'Bearer ' + config.key;
       const buttonLabel = submitBtn.textContent;
       submitting = true;
       submitBtn.disabled = true;
@@ -118,7 +227,7 @@
         payload.request_id = pendingRequest.id;
         const response = await fetch(config.url + '/rest/v1/rpc/submit_subsidy_application', {
           method: 'POST',
-          headers,
+          headers: apiHeaders,
           body: JSON.stringify({ payload }),
           credentials: 'omit',
           redirect: 'error',
@@ -140,10 +249,22 @@
         submitBtn.textContent = buttonLabel;
       }
 
+      submitted = true;
       form.classList.add('hidden');
       document.getElementById('progress').classList.add('hidden');
       document.getElementById('applicationCode').textContent = 'F-' + applicationId.slice(0, 8).toUpperCase();
       document.getElementById('success').classList.remove('hidden');
+      document.getElementById('successTitle').focus();
+      void siteSettings.then(({ pixelId, lineUrl }) => {
+        if (lineUrl) {
+          lineApplicantName.textContent = payload.name;
+          lineJoin.href = lineUrl;
+          document.getElementById('successMessage').classList.add('hidden');
+          lineFollowUp.classList.remove('hidden');
+        }
+        sendFacebookEvent(pixelId, 'CompleteRegistration');
+        sendFacebookEvent(pixelId, 'Lead');
+      });
     });
   </script>
 </body>
