@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js 'sha256-rdSwdVidCB7Yhi61Qn3P3nl3WCSU4M+LawOrWeaDfJo='; style-src 'unsafe-inline'; connect-src https://askzfvsshrrhsvjmuyol.supabase.co; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js 'sha256-jyhNMGQBvbT47MStFAOfywcnt0dUuY8JbP7Mcs7HoOs='; style-src 'unsafe-inline'; connect-src https://askzfvsshrrhsvjmuyol.supabase.co; form-action 'none'; base-uri 'none'">
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>台灣補助｜申請後台</title>
   <style>
     :root{--brand:#126e55;--brand2:#0c5542;--soft:#e9f5f0;--ink:#18251f;--muted:#697870;--line:#dce5e0;--bg:#f4f7f5;--danger:#b52c25;--warn:#a76b08;--blue:#1f6fb2}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}button,input,select,textarea{font:inherit}.hidden{display:none!important}.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}.primary{background:var(--brand);color:#fff}.secondary{background:#edf2ef;color:#42564c}.danger{background:#fff0ef;color:var(--danger)}.btn:disabled{opacity:.55;cursor:not-allowed}.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 15% 15%,#d8eee5,transparent 33%),var(--bg)}.login-card{width:min(410px,100%);background:#fff;border:1px solid var(--line);border-radius:18px;padding:34px;box-shadow:0 20px 60px rgba(20,62,43,.12)}.mark{width:48px;height:48px;display:grid;place-items:center;background:var(--brand);color:#fff;border-radius:13px;font-weight:900}.login h1{font-size:24px;margin:18px 0 6px}.muted{color:var(--muted)}.field{margin:18px 0}.field label{display:block;font-size:13px;font-weight:800;margin-bottom:7px}.input{width:100%;border:1px solid #ccd8d1;border-radius:9px;padding:11px 12px;outline:0}.input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(18,110,85,.12)}.login .primary{width:100%}.msg{min-height:20px;color:var(--danger);font-size:13px;margin:12px 0 0}
@@ -11,7 +11,7 @@
   </style>
 </head>
 <body>
-  <section id="loginView" class="login"><form id="loginForm" class="login-card"><div class="mark">F</div><h1>管理員登入</h1><div class="field"><label for="email">管理員帳號</label><input class="input" id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">密碼</label><input class="input" id="password" type="password" autocomplete="current-password" required></div><button id="loginBtn" class="btn primary" type="submit">登入後台</button><p id="loginMsg" class="msg" role="alert"></p></form></section>
+  <section id="loginView" class="login"><form id="loginForm" class="login-card"><div class="mark">F</div><h1>管理員登入</h1><div class="field"><label for="username">管理員帳號</label><input class="input" id="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></div><div class="field"><label for="password">密碼</label><input class="input" id="password" type="password" autocomplete="current-password" required></div><button id="loginBtn" class="btn primary" type="submit">登入後台</button><p id="loginMsg" class="msg" role="alert"></p></form></section>
   <div id="app" class="hidden"><header><div class="head"><div><h1>台灣補助｜申請管理</h1></div><div class="head-actions"><button id="refreshBtn" class="btn">刷新</button><button id="logoutBtn" class="btn">登出</button></div></div></header><main>
     <section class="stats"><div class="stat"><span>目前結果</span><strong id="statTotal">0</strong></div><div class="stat"><span>新訂單</span><strong id="statNew">0</strong></div><div class="stat"><span>處理中</span><strong id="statProcessing">0</strong></div><div class="stat"><span>已完成</span><strong id="statDone">0</strong></div></section>
     <section class="toolbar"><input id="search" class="input search" aria-label="搜尋申請" placeholder="搜尋姓名、手機、LINE 或身分證"><select id="statusFilter" class="input" aria-label="依狀態篩選"><option value="">全部狀態</option><option value="new">新訂單</option><option value="contacted">已聯繫</option><option value="processing">處理中</option><option value="approved">已完成</option><option value="rejected">未通過</option><option value="invalid">無效</option></select><input id="dateFrom" class="input" type="date" aria-label="開始日期"><input id="dateTo" class="input" type="date" aria-label="結束日期"><button id="exportBtn" class="btn secondary">匯出 CSV</button></section>
@@ -325,8 +325,13 @@
       ui.loginBtn.disabled = true;
       ui.loginMsg.textContent = '';
       try {
+        const username = ui.username.value.trim().toLowerCase();
+        if (username !== 'admin123') {
+          ui.loginMsg.textContent = '帳號或密碼錯誤。';
+          return;
+        }
         const { error } = await client.auth.signInWithPassword({
-          email: ui.email.value.trim(),
+          email: 'admin123@taiwan-subsidy.example.com',
           password: ui.password.value
         });
         ui.password.value = '';
