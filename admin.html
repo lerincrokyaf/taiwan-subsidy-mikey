@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js 'sha256-GIavYcHXSo3iQ/9+zYDi//pYq9xVjDePM+gjEZ8ZqPI='; style-src 'unsafe-inline'; connect-src https://askzfvsshrrhsvjmuyol.supabase.co; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js 'sha256-6DYcfZnJ2qq3GfHkcXv8zeJhDBl5oSzI7gDehluhXuM='; style-src 'unsafe-inline'; connect-src https://askzfvsshrrhsvjmuyol.supabase.co; form-action 'none'; base-uri 'none'">
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>台灣補助｜申請後台</title>
   <style>
     :root {
@@ -185,7 +185,7 @@
             <label class="filter-field"><span>補助類型</span><select id="typeFilter" class="input"><option value="">全部類型</option></select></label>
           </div>
           <div class="filter-row">
-            <label class="search-field"><input id="search" class="input" type="search" aria-label="搜尋申請" placeholder="搜尋姓名、手機、LINE、金額或申請編號"></label>
+            <label class="search-field"><input id="search" class="input" type="search" aria-label="搜尋申請" placeholder="搜尋姓名、手機、LINE 或 FB 廣告 ID"></label>
             <button type="button" id="clearBtn" class="btn secondary">清除篩選</button>
           </div>
         </section>
@@ -238,7 +238,7 @@
     );
 
     const tableName = 'subsidy_applications';
-    const columns = 'id,created_at,apply_type,apply_amount,name,age,residence,line_id,phone,id_number,warning_account,status,note';
+    const columns = 'id,created_at,apply_type,apply_amount,name,age,residence,line_id,phone,id_number,warning_account,status,note,fb_ad_id';
     const labels = {
       new: '待聯繫', contacted: '已聯繫', processing: '處理中',
       approved: '已完成', rejected: '未通過', invalid: '無效'
@@ -532,7 +532,7 @@
         const date = Date.parse(lead.created_at);
         if (date < from || date >= until || (status && status !== lead.status) || (type && type !== lead.apply_type)) return false;
         const searchText = [lead.name, lead.phone, lead.line_id, lead.id_number, lead.apply_amount,
-          lead.age, lead.residence, lead.apply_type, applicationNumber(lead.id)].join(' ').toLowerCase();
+          lead.age, lead.residence, lead.apply_type, applicationNumber(lead.id), lead.fb_ad_id].join(' ').toLowerCase();
         return !query || searchText.includes(query);
       });
       if (resetPage) pageNumber = 1;
@@ -588,7 +588,7 @@
               <span class="badge state-${status}">${labels[status]}</span>
               <button type="button" class="btn secondary" data-copy="${id}">複製資料</button>
             </div>
-            <div class="case-meta"><span>年齡 <b>${escapeHtml(lead.age)}</b></span><span>手機 <b>${escapeHtml(lead.phone)}</b></span><span>金額 <b>${escapeHtml(lead.apply_amount)}</b></span><span>居住地 <b>${escapeHtml(lead.residence)}</b></span></div>
+             <div class="case-meta"><span>年齡 <b>${escapeHtml(lead.age)}</b></span><span>手機 <b>${escapeHtml(lead.phone)}</b></span><span>金額 <b>${escapeHtml(lead.apply_amount)}</b></span><span>居住地 <b>${escapeHtml(lead.residence)}</b></span>${lead.fb_ad_id ? `<span>FB 廣告 ID <b>${escapeHtml(lead.fb_ad_id)}</b></span>` : ''}</div>
             <time class="case-time" datetime="${escapeHtml(lead.created_at)}">${escapeHtml(dateFormat.format(new Date(lead.created_at)))}</time>
           </div>
           <div class="row-actions">${actions}<button type="button" class="btn secondary detail-btn" data-open="${id}">詳情</button></div>
@@ -608,7 +608,8 @@
         ['姓名', lead.name], ['年齡', lead.age], ['居住地', lead.residence],
         ['手機', lead.phone], ['LINE ID', lead.line_id], ['身分證字號', lead.id_number],
         ['補助類型', lead.apply_type], ['申請金額', lead.apply_amount],
-        ['警示戶', warningLabel(lead.warning_account)]
+        ['警示戶', warningLabel(lead.warning_account)],
+        ...(lead.fb_ad_id ? [['FB 廣告 ID', lead.fb_ad_id]] : [])
       ];
     }
 
@@ -719,7 +720,7 @@
         ['created_at', '提交時間'], ['name', '姓名'], ['age', '年齡'], ['residence', '居住地'],
         ['phone', '手機'], ['line_id', 'LINE ID'], ['id_number', '身分證字號'],
         ['apply_type', '補助類型'], ['apply_amount', '申請金額'],
-        ['warning_account', '警示戶'], ['status', '狀態'], ['note', '備註']
+        ['warning_account', '警示戶'], ['status', '狀態'], ['note', '備註'], ['fb_ad_id', 'FB 廣告 ID']
       ];
       const header = fields.map(([, label]) => csvCell(label)).join(',');
       const exportRows = selected.size ? filtered.filter(lead => selected.has(lead.id)) : filtered;

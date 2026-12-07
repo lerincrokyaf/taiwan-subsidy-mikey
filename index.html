@@ -90,6 +90,17 @@
       }
     }
 
+    function readFacebookAdId(search) {
+      const params = new URLSearchParams(search);
+      for (const key of ['ad_id', 'adid', 'fb_ad_id']) {
+        const id = params.get(key)?.trim();
+        if (id && /^[0-9]{5,25}$/.test(id)) return id;
+      }
+      return '';
+    }
+
+    const facebookAdId = readFacebookAdId(location.search);
+
     function readFacebookPixelIds(settings) {
       const configuredIds = Array.isArray(settings?.pixel_ids) ? settings.pixel_ids : [settings?.pixel_id];
       const pixelIds = new Set();
@@ -222,6 +233,7 @@
 
       const payload = Object.fromEntries(new FormData(form));
       payload.age = Number(payload.age);
+      if (facebookAdId) payload.fb_ad_id = facebookAdId;
       const buttonLabel = submitBtn.textContent;
       submitting = true;
       submitBtn.disabled = true;
