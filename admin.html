@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js 'sha256-6DYcfZnJ2qq3GfHkcXv8zeJhDBl5oSzI7gDehluhXuM='; style-src 'unsafe-inline'; connect-src https://askzfvsshrrhsvjmuyol.supabase.co; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js 'sha256-OgTMdDwlTalzoBKOjw3TloYBvmNZ3OrYWy5x1VKVPWo='; style-src 'unsafe-inline'; connect-src https://askzfvsshrrhsvjmuyol.supabase.co; form-action 'none'; base-uri 'none'">
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>台灣補助｜申請後台</title>
   <style>
     :root {
@@ -609,7 +609,7 @@
         ['手機', lead.phone], ['LINE ID', lead.line_id], ['身分證字號', lead.id_number],
         ['補助類型', lead.apply_type], ['申請金額', lead.apply_amount],
         ['警示戶', warningLabel(lead.warning_account)],
-        ...(lead.fb_ad_id ? [['FB 廣告 ID', lead.fb_ad_id]] : [])
+        ['FB 廣告 ID', lead.fb_ad_id || '未記錄']
       ];
     }
 
