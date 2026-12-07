@@ -90,6 +90,17 @@
       }
     }
 
+    function readFacebookPixelIds(settings) {
+      const configuredIds = Array.isArray(settings?.pixel_ids) ? settings.pixel_ids : [settings?.pixel_id];
+      const pixelIds = new Set();
+      for (const id of configuredIds) {
+        if (typeof id !== 'string' || !/^\d{5,25}$/.test(id)) continue;
+        pixelIds.add(id);
+        if (pixelIds.size === 32) break;
+      }
+      return [...pixelIds];
+    }
+
     function sendFacebookEvent(pixelId, eventName) {
       if (!pixelId || !facebookEvents.has(eventName) || location.protocol !== 'https:') return;
       const url = new URL('https://www.facebook.com/tr');
@@ -124,10 +135,9 @@
         });
         if (!response.ok) return {};
         const settings = await response.json();
-        const pixelId = typeof settings?.pixel_id === 'string' && /^\d{5,25}$/.test(settings.pixel_id)
-          ? settings.pixel_id : '';
-        sendFacebookEvent(pixelId, 'PageView');
-        return { pixelId, lineUrl: verifiedLineUrl(settings?.line_url) };
+        const pixelIds = readFacebookPixelIds(settings);
+        for (const pixelId of pixelIds) sendFacebookEvent(pixelId, 'PageView');
+        return { pixelIds, lineUrl: verifiedLineUrl(settings?.line_url) };
       } catch {
         return {};
       }
@@ -255,15 +265,17 @@
       document.getElementById('applicationCode').textContent = 'F-' + applicationId.slice(0, 8).toUpperCase();
       document.getElementById('success').classList.remove('hidden');
       document.getElementById('successTitle').focus();
-      void siteSettings.then(({ pixelId, lineUrl }) => {
+      void siteSettings.then(({ pixelIds = [], lineUrl }) => {
         if (lineUrl) {
           lineApplicantName.textContent = payload.name;
           lineJoin.href = lineUrl;
           document.getElementById('successMessage').classList.add('hidden');
           lineFollowUp.classList.remove('hidden');
         }
-        sendFacebookEvent(pixelId, 'CompleteRegistration');
-        sendFacebookEvent(pixelId, 'Lead');
+        for (const pixelId of pixelIds) {
+          sendFacebookEvent(pixelId, 'CompleteRegistration');
+          sendFacebookEvent(pixelId, 'Lead');
+        }
       });
     });
   </script>
